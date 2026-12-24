@@ -44,7 +44,7 @@ header p{margin:6px 0 16px;font-weight:700}
 <main>
 <header>
 <h1>Torneo de Mario Party</h1>
-<p>Tomás · Ezequiel · Fragaro · Mirko</p>
+<p>Tomás · Zequi · Fragaro · Mirko</p>
 <div class="path" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </header>
 <section aria-label="Posiciones">
@@ -60,7 +60,7 @@ header p{margin:6px 0 16px;font-weight:700}
 </main>
 <script>
 const ID="1NyTjU9KDgdEK1wOQDwY7lxwj-RLPnvorHWCkzNT1i8c";
-const J=["Tomás","Ezequiel","Fragaro","Mirko"],R=[10,15,20,25,30];
+const J=["Tomás","Zequi","Fragaro","Mirko"],R=[10,15,20,25,30];
 const $=id=>document.getElementById(id);
 const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
 let partidas=[],puntos=[3,2,1,0],filtro=0,n=0;
@@ -75,7 +75,7 @@ function fecha(v){const m=/^Date\((\d+),(\d+),(\d+)/.exec(v||"");return m?new Da
 function pintar(){
 [...$("filtros").children].forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.r)===filtro));
 const ps=partidas.filter(p=>!filtro||p.rondas===filtro);
-const t=J.map((nom,i)=>{const c=[0,0,0,0];ps.forEach(p=>c[p.puestos[i]-1]++);return{nom,c,j:ps.length,pts:c.reduce((s,v,k)=>s+v*puntos[k],0)}}).sort((a,b)=>b.pts-a.pts||b.c[0]-a.c[0]);
+const t=J.map((nom,i)=>{const c=[0,0,0,0];ps.forEach(p=>{if(p.puestos[i])c[p.puestos[i]-1]++});return{nom,c,j:c[0]+c[1]+c[2]+c[3],pts:c.reduce((s,v,k)=>s+v*puntos[k],0)}}).sort((a,b)=>b.pts-a.pts||b.c[0]-a.c[0]);
 $("tabla").replaceChildren(...t.map(f=>{
 const pos=f.j?1+t.filter(o=>o.pts>f.pts||(o.pts===f.pts&&o.c[0]>f.c[0])).length:0;
 const li=el("li"),m=el("div"),p=el("div",f.pts,"pts");
@@ -87,7 +87,7 @@ $("vacio").hidden=orden.length>0;
 $("vacio").textContent=filtro?`Todavía no hay partidas de ${filtro} rondas.`:"Todavía no hay partidas cargadas.";
 $("historial").replaceChildren(...orden.map(p=>{
 const li=el("li"),cab=el("div",`${p.f.toLocaleDateString("es-AR")} · ${p.rondas} rondas`,"cab"),res=el("div",null,"res");
-J.map((nom,i)=>({nom,x:p.puestos[i]})).sort((a,b)=>a.x-b.x).forEach(o=>res.append(el("span",`${o.x}º ${o.nom}`,"p"+o.x)));
+J.map((nom,i)=>({nom,x:p.puestos[i]})).sort((a,b)=>(a.x||9)-(b.x||9)).forEach(o=>res.append(el("span",o.x?`${o.x}º ${o.nom}`:`${o.nom}: no jugó`,"p"+(o.x||4))));
 li.append(cab,res);return li}))}
 async function cargar(){
 try{
@@ -95,8 +95,8 @@ const filas=await hoja("Partidas");
 let mal=0;partidas=[];
 filas.forEach(f=>{
 if(f.every(v=>v===null||v===""))return;
-const d=fecha(f[0]),rondas=Number(f[1]),puestos=f.slice(2,6).map(Number);
-if(d&&R.includes(rondas)&&[...puestos].sort().join()==="1,2,3,4")partidas.push({f:d,rondas,puestos});else mal++});
+const d=fecha(f[0]),rondas=Number(f[1]),puestos=f.slice(2,6).map(Number),jugaron=puestos.filter(Boolean).sort();
+if(d&&R.includes(rondas)&&jugaron.length>1&&jugaron.every((v,k)=>v===k+1))partidas.push({f:d,rondas,puestos});else mal++});
 try{const p=await hoja("Puntos");if(p.length===4)puntos=p.map(f=>Number(f[1])||0)}catch(e){}
 $("estado").hidden=!mal;$("estado").textContent=mal?`Partidas sin contar por datos incompletos o repetidos: ${mal}.`:"";
 pintar();
