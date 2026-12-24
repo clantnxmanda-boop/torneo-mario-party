@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torneo de Mario Party</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3ff;--card:#fff;--ink:#1b2250;--mut:#5a6190;--line:#d5ddf5;--acc:#d92d45;--sky:#2f6fe4;--gold:#ffc83d;--silver:#c9d1e3;--bronze:#e79a62;--last:#e8e4f6;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#12163a;--card:#1d2352;--ink:#f2f4ff;--mut:#aab2e0;--line:#343c78;--last:#2c3166;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Nunito,system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:0 16px 40px;display:flex;flex-direction:column;gap:22px}
+h1,h2{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;margin:0}
+h2{font-size:1.4rem;margin-bottom:10px}
+button{font:700 1rem Nunito,system-ui,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer}
+[hidden]{display:none!important}
+header{margin:0 -16px;padding:26px 16px 0;text-align:center;background:var(--acc);color:#fff;border-radius:0 0 28px 28px;overflow:hidden}
+header h1{font-size:clamp(2.1rem,9vw,3.4rem);line-height:1.05;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+header p{margin:6px 0 16px;font-weight:700}
+.path{display:flex;justify-content:center;gap:8px;padding-bottom:14px}
+.path i{width:22px;height:22px;border-radius:50%;border:3px solid #fff;background:var(--sky)}
+.path i:nth-child(3n+2){background:var(--gold)}.path i:nth-child(3n){background:#2fae66}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button[aria-pressed="true"]{background:var(--sky);border-color:var(--sky);color:#fff}
+#tabla{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:10px}
+#tabla li{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 16px}
+.pos{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:1.5rem "Lilita One",sans-serif;background:var(--last);color:var(--ink)}
+.p1{background:var(--gold);color:#3b2a00}.p2{background:var(--silver);color:#1b2250}.p3{background:var(--bronze);color:#3b1c05}.p4{background:var(--last)}
+.nom{font:1.35rem "Lilita One",sans-serif}
+.det{color:var(--mut);font-size:.85rem}
+.pts{text-align:right;font:2rem/1 "Lilita One",sans-serif}
+.pts small{display:block;font:700 .75rem Nunito,sans-serif;color:var(--mut)}
+#estado{text-align:center;color:var(--mut);margin:10px 0 0}
+#historial{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+#historial li{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px}
+.cab{font-weight:900}
+.res{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.res span{border-radius:99px;padding:3px 10px;font-size:.9rem;font-weight:700}
+#vacio{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Torneo de Mario Party</h1>
+<p>Tomás · Ezequiel · Fragaro · Mirko</p>
+<div class="path" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</header>
+<section aria-label="Posiciones">
+<div class="chips" id="filtros"></div>
+<p id="estado" role="status">Cargando partidas…</p>
+<ol id="tabla"></ol>
+</section>
+<section>
+<h2>Partidas jugadas</h2>
+<p id="vacio" hidden></p>
+<ul id="historial"></ul>
+</section>
+</main>
+<script>
+const ID="1NyTjU9KDgdEK1wOQDwY7lxwj-RLPnvorHWCkzNT1i8c";
+const J=["Tomás","Ezequiel","Fragaro","Mirko"],R=[10,15,20,25,30];
+const $=id=>document.getElementById(id);
+const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
+let partidas=[],puntos=[3,2,1,0],filtro=0,n=0;
+function hoja(nombre){return new Promise((ok,mal)=>{
+const cb="hoja"+(++n),s=document.createElement("script"),t=setTimeout(mal,12000);
+window[cb]=r=>{clearTimeout(t);s.remove();r.status==="error"?mal():ok(r.table.rows.map(f=>f.c.map(c=>c?c.v:null)))};
+s.onerror=mal;
+s.src=`https://docs.google.com/spreadsheets/d/${ID}/gviz/tq?tqx=out:json;responseHandler:${cb}&headers=1&sheet=${nombre}&t=${Date.now()}`;
+document.body.append(s)})}
+function fecha(v){const m=/^Date\((\d+),(\d+),(\d+)/.exec(v||"");return m?new Date(+m[1],+m[2],+m[3]):null}
+[0,...R].forEach(r=>{const b=el("button",r?r+" rondas":"General");b.type="button";b.dataset.r=r;b.onclick=()=>{filtro=r;pintar()};$("filtros").append(b)});
+function pintar(){
+[...$("filtros").children].forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.r)===filtro));
+const ps=partidas.filter(p=>!filtro||p.rondas===filtro);
+const t=J.map((nom,i)=>{const c=[0,0,0,0];ps.forEach(p=>c[p.puestos[i]-1]++);return{nom,c,j:ps.length,pts:c.reduce((s,v,k)=>s+v*puntos[k],0)}}).sort((a,b)=>b.pts-a.pts||b.c[0]-a.c[0]);
+$("tabla").replaceChildren(...t.map(f=>{
+const pos=f.j?1+t.filter(o=>o.pts>f.pts||(o.pts===f.pts&&o.c[0]>f.c[0])).length:0;
+const li=el("li"),m=el("div"),p=el("div",f.pts,"pts");
+m.append(el("div",f.nom,"nom"),el("div",`${f.j} jugadas · 1º ${f.c[0]} · 2º ${f.c[1]} · 3º ${f.c[2]} · 4º ${f.c[3]}`,"det"));
+p.append(el("small","puntos"));
+li.append(el("div",pos||"–","pos"+(pos&&pos<4?" p"+pos:"")),m,p);return li}));
+const orden=[...ps].sort((a,b)=>b.f-a.f);
+$("vacio").hidden=orden.length>0;
+$("vacio").textContent=filtro?`Todavía no hay partidas de ${filtro} rondas.`:"Todavía no hay partidas cargadas.";
+$("historial").replaceChildren(...orden.map(p=>{
+const li=el("li"),cab=el("div",`${p.f.toLocaleDateString("es-AR")} · ${p.rondas} rondas`,"cab"),res=el("div",null,"res");
+J.map((nom,i)=>({nom,x:p.puestos[i]})).sort((a,b)=>a.x-b.x).forEach(o=>res.append(el("span",`${o.x}º ${o.nom}`,"p"+o.x)));
+li.append(cab,res);return li}))}
+async function cargar(){
+try{
+const filas=await hoja("Partidas");
+let mal=0;partidas=[];
+filas.forEach(f=>{
+if(f.every(v=>v===null||v===""))return;
+const d=fecha(f[0]),rondas=Number(f[1]),puestos=f.slice(2,6).map(Number);
+if(d&&R.includes(rondas)&&[...puestos].sort().join()==="1,2,3,4")partidas.push({f:d,rondas,puestos});else mal++});
+try{const p=await hoja("Puntos");if(p.length===4)puntos=p.map(f=>Number(f[1])||0)}catch(e){}
+$("estado").hidden=!mal;$("estado").textContent=mal?`Partidas sin contar por datos incompletos o repetidos: ${mal}.`:"";
+pintar();
+}catch(e){$("estado").hidden=false;$("estado").textContent="No se pudieron traer las partidas. Recargá la página."}}
+pintar();$("vacio").hidden=true;cargar();
+</script>
+</body>
+</html>
